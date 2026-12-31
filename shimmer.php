@@ -139,24 +139,6 @@ function tenth_addWorshipServices()
 add_action('init', 'tenth_addWorshipServices');
 
 
-/**
- * Store the service type's ACF value to match the assigned term.  The worship order import (sermonSync.php) only lists
- * services that have this value, and assigning the term alone does not create it.
- *
- * @param int $postId
- */
-function tenth_storeServiceType(int $postId): void
-{
-    $termIds = wp_get_object_terms($postId, 'service_type', ['fields' => 'ids']);
-    if (is_wp_error($termIds) || count($termIds) === 0) {
-        return;
-    }
-
-    // Field key of "service_type" in the "Services Fields" group.
-    update_field('field_6042f817b09c6', $termIds, $postId);
-}
-
-
 function tenth_createWorshipServices()
 {
     global $wp_error;
@@ -186,8 +168,7 @@ function tenth_createWorshipServices()
     update_field("last_occurrence", $date_fmt . " 11:00:00", $result);
     update_field("livestream", true, $result);
     update_field("sign_language", false, $result);
-    wp_set_object_terms($result, "morning", "service_type");
-    tenth_storeServiceType($result);
+    update_field("service_type", [get_term_by("slug", "morning", "service_type")->term_id], $result);
 
 
 
@@ -209,8 +190,7 @@ function tenth_createWorshipServices()
     update_field("last_occurrence", $date_fmt . " 14:00:00", $result);
     update_field("livestream", true, $result);
     update_field("sign_language", true, $result);
-    wp_set_object_terms($result, "afternoon", "service_type");
-    tenth_storeServiceType($result);
+    update_field("service_type", [get_term_by("slug", "afternoon", "service_type")->term_id], $result);
 
 
 
@@ -231,8 +211,7 @@ function tenth_createWorshipServices()
     update_field("last_occurrence", $date_fmt . " 17:30:00", $result);
     update_field("livestream", true, $result);
     update_field("sign_language", false, $result);
-    wp_set_object_terms($result, "evening", "service_type");
-    tenth_storeServiceType($result);
+    update_field("service_type", [get_term_by("slug", "evening", "service_type")->term_id], $result);
 
     $wp_error = false;
 
