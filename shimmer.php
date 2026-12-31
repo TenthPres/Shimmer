@@ -4,7 +4,7 @@
 Plugin Name: Shimmer
 Plugin URI: https://github.com/TenthPres/Shimmer
 Description: A series of basic functions to fill gaps in WordPress functionality. Shims.
-Version: 1.0.7
+Version: 1.0.8
 Author: James Kurtz
 Author URI: https://github.com/jkrrv
 License: MIT
@@ -151,6 +151,19 @@ function tenth_createWorshipServices()
 
     $authorId = 6;
 
+    // Look up every service type first, so that a missing one fails the whole job before anything is created.
+    $typeIds = [];
+    foreach (['morning', 'afternoon', 'evening'] as $slug) {
+        $term = get_term_by('slug', $slug, 'service_type');
+        if ( ! $term) {
+            $message = "Shimmer: service type '$slug' is missing, so no worship services were created.";
+            error_log($message);
+
+            return new WP_Error('tenth_missing_service_type', $message);
+        }
+        $typeIds[$slug] = $term->term_id;
+    }
+
     // Morning
     $createOptions = [
         'comment_status' => 'closed',
@@ -168,7 +181,7 @@ function tenth_createWorshipServices()
     update_field("last_occurrence", $date_fmt . " 11:00:00", $result);
     update_field("livestream", true, $result);
     update_field("sign_language", false, $result);
-    wp_set_object_terms($result, "morning", "service_type");
+    update_field("service_type", [$typeIds["morning"]], $result);
 
 
 
@@ -190,7 +203,7 @@ function tenth_createWorshipServices()
     update_field("last_occurrence", $date_fmt . " 14:00:00", $result);
     update_field("livestream", true, $result);
     update_field("sign_language", true, $result);
-    wp_set_object_terms($result, "afternoon", "service_type");
+    update_field("service_type", [$typeIds["afternoon"]], $result);
 
 
 
@@ -211,7 +224,7 @@ function tenth_createWorshipServices()
     update_field("last_occurrence", $date_fmt . " 17:30:00", $result);
     update_field("livestream", true, $result);
     update_field("sign_language", false, $result);
-    wp_set_object_terms($result, "evening", "service_type");
+    update_field("service_type", [$typeIds["evening"]], $result);
 
     $wp_error = false;
 
